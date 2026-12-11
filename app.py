@@ -476,7 +476,7 @@ if duplicate_serials:
 # =========================
 
 use_appendix_for_all = any(
-    len(product["serials"]) >= 6
+    len(product["serials"]) >= 8
     for product in products
 )
 
@@ -484,7 +484,7 @@ if use_appendix_for_all:
 
     st.info(
         "Có ít nhất 1 sản phẩm "
-        "từ 6 Serial Number trở lên. "
+        "từ 8 Serial Number trở lên. "
         "Toàn bộ Serial Number của CQ "
         "sẽ được đưa xuống phụ lục."
     )
@@ -589,7 +589,7 @@ if st.button(
     use_appendix_for_all = any(
         len(
             product["serials"]
-        ) >= 6
+        ) >= 8
         for product
         in products
     )
