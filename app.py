@@ -6,10 +6,10 @@ import pandas as pd
 import re
 import os
 
-from google.oauth2 import service_account
-from google.oauth2.credentials import Credentials
-from googleapiclient.discovery import build
-from googleapiclient.http import MediaIoBaseUpload
+#from google.oauth2 import service_account
+#from google.oauth2.credentials import Credentials
+#from googleapiclient.discovery import build
+#from googleapiclient.http import MediaIoBaseUpload
 
 
 # =========================
@@ -40,227 +40,227 @@ if "tracking_submitted" not in st.session_state:
 # GOOGLE SERVICES
 # =========================
 
-def get_drive_service():
+#def get_drive_service():
 
-    credentials = Credentials(
-        token=None,
-        refresh_token=st.secrets["google_oauth"]["refresh_token"],
-        token_uri="https://oauth2.googleapis.com/token",
-        client_id=st.secrets["google_oauth"]["client_id"],
-        client_secret=st.secrets["google_oauth"]["client_secret"],
-        scopes=[
-            "https://www.googleapis.com/auth/drive"
-        ]
-    )
+#     credentials = Credentials(
+#         token=None,
+#         refresh_token=st.secrets["google_oauth"]["refresh_token"],
+#         token_uri="https://oauth2.googleapis.com/token",
+#         client_id=st.secrets["google_oauth"]["client_id"],
+#         client_secret=st.secrets["google_oauth"]["client_secret"],
+#         scopes=[
+#             "https://www.googleapis.com/auth/drive"
+#         ]
+#     )
 
-    return build(
-        "drive",
-        "v3",
-        credentials=credentials
-    )
+#     return build(
+#         "drive",
+#         "v3",
+#         credentials=credentials
+#     )
 
 
-def get_sheets_service():
+# def get_sheets_service():
 
-    credentials = (
-        service_account
-        .Credentials
-        .from_service_account_info(
-            dict(
-                st.secrets[
-                    "gcp_service_account"
-                ]
-            ),
-            scopes=[
-                "https://www.googleapis.com/auth/spreadsheets"
-            ]
-        )
-    )
+#     credentials = (
+#         service_account
+#         .Credentials
+#         .from_service_account_info(
+#             dict(
+#                 st.secrets[
+#                     "gcp_service_account"
+#                 ]
+#             ),
+#             scopes=[
+#                 "https://www.googleapis.com/auth/spreadsheets"
+#             ]
+#         )
+#     )
 
-    return build(
-        "sheets",
-        "v4",
-        credentials=credentials
-    )
+#     return build(
+#         "sheets",
+#         "v4",
+#         credentials=credentials
+#     )
 
 
 # =========================
 # GOOGLE DRIVE FUNCTIONS
 # =========================
 
-def find_or_create_folder(
-    drive_service,
-    parent_id,
-    folder_name
-):
+# def find_or_create_folder(
+#     drive_service,
+#     parent_id,
+#     folder_name
+# ):
 
-    safe_name = folder_name.replace(
-        "'",
-        "\\'"
-    )
+#     safe_name = folder_name.replace(
+#         "'",
+#         "\\'"
+#     )
 
-    query = (
-        f"name = '{safe_name}' "
-        f"and '{parent_id}' in parents "
-        f"and mimeType = "
-        f"'application/vnd.google-apps.folder' "
-        f"and trashed = false"
-    )
+#     query = (
+#         f"name = '{safe_name}' "
+#         f"and '{parent_id}' in parents "
+#         f"and mimeType = "
+#         f"'application/vnd.google-apps.folder' "
+#         f"and trashed = false"
+#     )
 
-    result = (
-        drive_service
-        .files()
-        .list(
-            q=query,
-            spaces="drive",
-            fields="files(id,name)"
-        )
-        .execute()
-    )
+#     result = (
+#         drive_service
+#         .files()
+#         .list(
+#             q=query,
+#             spaces="drive",
+#             fields="files(id,name)"
+#         )
+#         .execute()
+#     )
 
-    folders = result.get(
-        "files",
-        []
-    )
+#     folders = result.get(
+#         "files",
+#         []
+#     )
 
-    if folders:
-        return folders[0]["id"]
+#     if folders:
+#         return folders[0]["id"]
 
-    folder_metadata = {
-        "name": folder_name,
-        "mimeType":
-            "application/vnd.google-apps.folder",
-        "parents": [parent_id]
-    }
+#     folder_metadata = {
+#         "name": folder_name,
+#         "mimeType":
+#             "application/vnd.google-apps.folder",
+#         "parents": [parent_id]
+#     }
 
-    folder = (
-        drive_service
-        .files()
-        .create(
-            body=folder_metadata,
-            fields="id"
-        )
-        .execute()
-    )
+#     folder = (
+#         drive_service
+#         .files()
+#         .create(
+#             body=folder_metadata,
+#             fields="id"
+#         )
+#         .execute()
+#     )
 
-    return folder["id"]
+#     return folder["id"]
 
 
-def upload_cq_to_drive(
-    drive_service,
-    word_bytes,
-    filename,
-    issue_date
-):
+# def upload_cq_to_drive(
+#     drive_service,
+#     word_bytes,
+#     filename,
+#     issue_date
+# ):
 
-    root_folder_id = (
-        st.secrets["google"]["drive_folder_id"]
-    )
+#     root_folder_id = (
+#         st.secrets["google"]["drive_folder_id"]
+#     )
 
-    year_folder_id = find_or_create_folder(
-        drive_service,
-        root_folder_id,
-        str(issue_date.year)
-    )
+#     year_folder_id = find_or_create_folder(
+#         drive_service,
+#         root_folder_id,
+#         str(issue_date.year)
+#     )
 
-    month_folder_id = find_or_create_folder(
-        drive_service,
-        year_folder_id,
-        f"Tháng {issue_date.month:02d}"
-    )
+#     month_folder_id = find_or_create_folder(
+#         drive_service,
+#         year_folder_id,
+#         f"Tháng {issue_date.month:02d}"
+#     )
 
-    media = MediaIoBaseUpload(
-        BytesIO(word_bytes),
-        mimetype=(
-            "application/"
-            "vnd.openxmlformats-officedocument."
-            "wordprocessingml.document"
-        ),
-        resumable=False
-    )
+#     media = MediaIoBaseUpload(
+#         BytesIO(word_bytes),
+#         mimetype=(
+#             "application/"
+#             "vnd.openxmlformats-officedocument."
+#             "wordprocessingml.document"
+#         ),
+#         resumable=False
+#     )
 
-    file_metadata = {
-        "name": filename,
-        "parents": [month_folder_id]
-    }
+#     file_metadata = {
+#         "name": filename,
+#         "parents": [month_folder_id]
+#     }
 
-    uploaded_file = (
-        drive_service
-        .files()
-        .create(
-            body=file_metadata,
-            media_body=media,
-            fields="id,name,webViewLink"
-        )
-        .execute()
-    )
+#     uploaded_file = (
+#         drive_service
+#         .files()
+#         .create(
+#             body=file_metadata,
+#             media_body=media,
+#             fields="id,name,webViewLink"
+#         )
+#         .execute()
+#     )
 
-    return uploaded_file["webViewLink"]
+#     return uploaded_file["webViewLink"]
 
 
 # =========================
 # GOOGLE SHEET FUNCTIONS
 # =========================
 
-def append_tracking_row(
-    sheets_service,
-    creator_name,
-    drive_link,
-    issue_date,
-    form_type,
-    city,
-    eu_name,
-    address,
-    products
-):
+# def append_tracking_row(
+#     sheets_service,
+#     creator_name,
+#     drive_link,
+#     issue_date,
+#     form_type,
+#     city,
+#     eu_name,
+#     address,
+#     products
+# ):
 
-    sheet_id = (
-        st.secrets["google"]["sheet_id"]
-    )
+#     sheet_id = (
+#         st.secrets["google"]["sheet_id"]
+#     )
 
-    sheet_name = (
-        st.secrets["google"]["sheet_name"]
-    )
+#     sheet_name = (
+#         st.secrets["google"]["sheet_name"]
+#     )
 
-    # =========================
-    # NEXT STT
-    # =========================
+#     # =========================
+#     # NEXT STT
+#     # =========================
 
-    result = (
-        sheets_service
-        .spreadsheets()
-        .values()
-        .get(
-            spreadsheetId=sheet_id,
-            range=f"'{sheet_name}'!A2:A"
-        )
-        .execute()
-    )
+#     result = (
+#         sheets_service
+#         .spreadsheets()
+#         .values()
+#         .get(
+#             spreadsheetId=sheet_id,
+#             range=f"'{sheet_name}'!A2:A"
+#         )
+#         .execute()
+#     )
 
-    existing_rows = result.get(
-        "values",
-        []
-    )
+#     existing_rows = result.get(
+#         "values",
+#         []
+#     )
 
-    stt = len(existing_rows) + 1
+#     stt = len(existing_rows) + 1
 
 
-    # =========================
-    # PRODUCT SUMMARY
-    # =========================
+#     # =========================
+#     # PRODUCT SUMMARY
+#     # =========================
 
-    product_summary = "\n".join(
-        [
-            (
-                f"{i + 1}. "
-                f"{product['product_name']} "
-                f"| SL: {product['quantity']} "
-                f"| {product['origin']}"
-            )
-            for i, product
-            in enumerate(products)
-        ]
-    )
+#     product_summary = "\n".join(
+#         [
+#             (
+#                 f"{i + 1}. "
+#                 f"{product['product_name']} "
+#                 f"| SL: {product['quantity']} "
+#                 f"| {product['origin']}"
+#             )
+#             for i, product
+#             in enumerate(products)
+#         ]
+#     )
 
 
     # =========================
@@ -270,127 +270,127 @@ def append_tracking_row(
     # TRACKING ROW A:L
     # =========================
 
-    row = [
-        stt,
-        # A - STT
+    # row = [
+    #     stt,
+    #     # A - STT
 
-        creator_name.strip(),
-        # B - KD yêu cầu
+    #     creator_name.strip(),
+    #     # B - KD yêu cầu
 
-        False,
-        # C - Đẩy SA check
-        # Khi app đẩy row lên Tracking, checkbox vẫn để trống
+    #     False,
+    #     # C - Đẩy SA check
+    #     # Khi app đẩy row lên Tracking, checkbox vẫn để trống
 
-        "",
-        # D - Request time
-        # Chỉ ghi time khi Sale tự tick checkbox trên Google Sheet
+    #     "",
+    #     # D - Request time
+    #     # Chỉ ghi time khi Sale tự tick checkbox trên Google Sheet
 
-        "",
-        # E - SA phản hồi
+    #     "",
+    #     # E - SA phản hồi
 
-        (
-            f'=HYPERLINK('
-            f'"{drive_link}",'
-            f'"Mở CQ")'
-        ),
-        # F - Link CQ
+    #     (
+    #         f'=HYPERLINK('
+    #         f'"{drive_link}",'
+    #         f'"Mở CQ")'
+    #     ),
+    #     # F - Link CQ
 
-        issue_date.strftime(
-            "%d/%m/%Y"
-        ),
-        # G - Ngày CQ
+    #     issue_date.strftime(
+    #         "%d/%m/%Y"
+    #     ),
+    #     # G - Ngày CQ
 
-        form_type,
-        # H - Loại CQ
+    #     form_type,
+    #     # H - Loại CQ
 
-        city,
-        # I - Khu vực
+    #     city,
+    #     # I - Khu vực
 
-        eu_name.upper().strip(),
-        # J - Tên EU
+    #     eu_name.upper().strip(),
+    #     # J - Tên EU
 
-        address.strip(),
-        # K - Địa chỉ
+    #     address.strip(),
+    #     # K - Địa chỉ
 
-        product_summary
-        # L - Sản phẩm
-    ]
+    #     product_summary
+    #     # L - Sản phẩm
+    # ]
 
-    (
-        sheets_service
-        .spreadsheets()
-        .values()
-        .append(
-            spreadsheetId=sheet_id,
-            range=f"'{sheet_name}'!A:L",
-            valueInputOption="USER_ENTERED",
-            insertDataOption="INSERT_ROWS",
-            body={
-                "values": [row]
-            }
-        )
-        .execute()
-    )
+    # (
+    #     sheets_service
+    #     .spreadsheets()
+    #     .values()
+    #     .append(
+    #         spreadsheetId=sheet_id,
+    #         range=f"'{sheet_name}'!A:L",
+    #         valueInputOption="USER_ENTERED",
+    #         insertDataOption="INSERT_ROWS",
+    #         body={
+    #             "values": [row]
+    #         }
+    #     )
+    #     .execute()
+    # )
 
 
 # =========================
 # GENERAL FUNCTIONS
 # =========================
 
-def parse_serials(raw_text):
+# def parse_serials(raw_text):
 
-    if not raw_text:
-        return []
+#     if not raw_text:
+#         return []
 
-    serials = re.split(
-        r"[\n,\t; ]+",
-        raw_text.strip()
-    )
+#     serials = re.split(
+#         r"[\n,\t; ]+",
+#         raw_text.strip()
+#     )
 
-    return [
-        x.strip()
-        for x in serials
-        if x.strip()
-    ]
+#     return [
+#         x.strip()
+#         for x in serials
+#         if x.strip()
+#     ]
 
 
-def serial_to_rows(
-    serials,
-    columns=4
-):
+# def serial_to_rows(
+#     serials,
+#     columns=4
+# ):
 
-    rows = []
+#     rows = []
 
-    for i in range(
-        0,
-        len(serials),
-        columns
-    ):
+#     for i in range(
+#         0,
+#         len(serials),
+#         columns
+#     ):
 
-        row = serials[
-            i:i + columns
-        ]
+#         row = serials[
+#             i:i + columns
+#         ]
 
-        while len(row) < columns:
-            row.append("")
+#         while len(row) < columns:
+#             row.append("")
 
-        rows.append(row)
+#         rows.append(row)
 
-    return rows
+#     return rows
 
 
 # =========================
 # KD YÊU CẦU
 # =========================
 
-creator_name = st.text_input(
-    "KD yêu cầu",
-    placeholder="Nhập tên KD yêu cầu"
-)
+# creator_name = st.text_input(
+#     "KD yêu cầu",
+#     placeholder="Nhập tên KD yêu cầu"
+# )
 
-send_sa_check = st.checkbox(
-    "Đẩy SA check"
-)
+# send_sa_check = st.checkbox(
+#     "Đẩy SA check"
+# )
 
 
 # =========================
@@ -1361,43 +1361,43 @@ if st.session_state.generated_cq:
     # DRIVE LINK
     # =========================
 
-    if generated[
-        "drive_link"
-    ]:
+    # if generated[
+    #     "drive_link"
+    # ]:
 
-        st.link_button(
-            "MỞ CQ TRÊN GOOGLE DRIVE",
-            generated[
-                "drive_link"
-            ],
-            use_container_width=True
-        )
+    #     st.link_button(
+    #         "MỞ CQ TRÊN GOOGLE DRIVE",
+    #         generated[
+    #             "drive_link"
+    #         ],
+    #         use_container_width=True
+    #     )
 
 
     # =========================
     # TRACKING LINK
     # =========================
 
-    if (
-        st.session_state.tracking_submitted
-    ):
+    # if (
+    #     st.session_state.tracking_submitted
+    # ):
 
-        sheet_id = (
-            st.secrets[
-                "google"
-            ][
-                "sheet_id"
-            ]
-        )
+    #     sheet_id = (
+    #         st.secrets[
+    #             "google"
+    #         ][
+    #             "sheet_id"
+    #         ]
+    #     )
 
-        tracking_link = (
-            "https://docs.google.com/"
-            "spreadsheets/d/"
-            f"{sheet_id}/edit"
-        )
+    #     tracking_link = (
+    #         "https://docs.google.com/"
+    #         "spreadsheets/d/"
+    #         f"{sheet_id}/edit"
+    #     )
 
-        st.link_button(
-            "MỞ CQ TRACKING",
-            tracking_link,
-            use_container_width=True
-        )
+    #     st.link_button(
+    #         "MỞ CQ TRACKING",
+    #         tracking_link,
+    #         use_container_width=True
+    #     )
